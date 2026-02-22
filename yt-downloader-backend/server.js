@@ -3,6 +3,7 @@ const cors = require("cors");
 const { exec } = require("child_process");
 const { error } = require("console");
 const { stderr } = require("process");
+const path = require('path');
 const app = express();
 const PORT = 5000;
 
@@ -19,11 +20,21 @@ app.use((req, res, next) => {
   next();
 });
 
+// Root endpoint for testing
 app.get("/", (req, res) => {
   console.log(`Root endpoint hit.`);
   res.send("YouTube Video Downloader API");
 });
 
+// Serve frontend build
+app.use(express.static(path.join(__dirname, '../yt-downloader-frontend/build')));
+
+// Serve index.html on all other routes
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../yt-downloader-frontend/build', 'index.html'));
+});
+
+// Endpoint to handle video download requests
 app.post("/download", (req, res) => {
   const { url, format, captions } = req.body;
 
@@ -55,6 +66,7 @@ app.post("/download", (req, res) => {
   });
 });
 
+// Endpoint to fetch available formats for a given URL
 app.post("/formats", (req, res) => {
   const { url } = req.body;
 
